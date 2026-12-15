@@ -16,7 +16,7 @@
     "dev": "bun run --watch src/index.ts",
     "build": "tsc && npm run copy-assets",
     "copy-assets": "node -e \"require('fs').cpSync('src/core/image-processor/prompts', 'dist/core/image-processor/prompts', {recursive: true})\"",
-    "postinstall": "npx patchright install chromium",
+    "postinstall": "npm rebuild better-sqlite3; npx patchright install chromium",
     "prepublishOnly": "npm run build",
     "start": "node dist/index.js",
     "start:http": "node dist/index.js --http",
