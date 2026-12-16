@@ -54,6 +54,12 @@
   "engines": {
     "node": ">=18.0.0"
   },
+  "trustedDependencies": [
+    "better-sqlite3",
+    "canvas",
+    "patchright",
+    "patchright-core"
+  ],
   "dependencies": {
     "@google/genai": "^1.38.0",
     "@langchain/core": "^1.1.18",
