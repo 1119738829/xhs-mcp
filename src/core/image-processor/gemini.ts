@@ -10,11 +10,16 @@ import { createLogger } from '../logger.js';
 
 const log = createLogger('image-processor:gemini');
 
-// 初始化客户端
-const genai = new GoogleGenAI({
-  apiKey: GEMINI_CONFIG.apiKey,
-  httpOptions: { baseUrl: GEMINI_CONFIG.baseUrl },
-});
+// 客户端懒加载：仅在真正调用 AI 时初始化，未配置 GEMINI_API_KEY 时 MCP 仍可启动
+function getGenai() {
+  if (!GEMINI_CONFIG.apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured');
+  }
+  return new GoogleGenAI({
+    apiKey: GEMINI_CONFIG.apiKey,
+    httpOptions: { baseUrl: GEMINI_CONFIG.baseUrl },
+  });
+}
 
 // 图片最大尺寸（用于压缩）
 const MAX_IMAGE_SIZE = 1024;
@@ -54,7 +59,7 @@ async function compressImageToBase64(imagePath: string): Promise<{ base64: strin
 export async function analyzeImage(imagePath: string, prompt: string): Promise<string> {
   const { base64, mimeType } = await compressImageToBase64(imagePath);
 
-  const response = await genai.models.generateContent({
+  const response = await getGenai().models.generateContent({
     model: GEMINI_CONFIG.analysisModel,
     contents: [
       {
@@ -80,7 +85,7 @@ export async function analyzeImages(imagePaths: string[], prompt: string): Promi
 
   parts.push({ text: prompt });
 
-  const response = await genai.models.generateContent({
+  const response = await getGenai().models.generateContent({
     model: GEMINI_CONFIG.analysisModel,
     contents: [{ role: 'user', parts }],
   });
@@ -92,7 +97,7 @@ export async function analyzeImages(imagePaths: string[], prompt: string): Promi
  * 生成文本（无图片输入）
  */
 export async function generateText(prompt: string): Promise<string> {
-  const response = await genai.models.generateContent({
+  const response = await getGenai().models.generateContent({
     model: GEMINI_CONFIG.analysisModel,
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
   });

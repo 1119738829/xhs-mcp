@@ -15,11 +15,16 @@ import type { GraphStateType, ProcessedSlide, SlideLayout, Position } from '../s
 
 const log = createLogger('image-processor:beautify');
 
-// 初始化 Gemini 客户端
-const genai = new GoogleGenAI({
-  apiKey: GEMINI_CONFIG.apiKey,
-  httpOptions: { baseUrl: GEMINI_CONFIG.baseUrl },
-});
+// Gemini 客户端懒加载：仅在真正调用 AI 时初始化，未配置 GEMINI_API_KEY 时 MCP 仍可启动
+function getGenai() {
+  if (!GEMINI_CONFIG.apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured');
+  }
+  return new GoogleGenAI({
+    apiKey: GEMINI_CONFIG.apiKey,
+    httpOptions: { baseUrl: GEMINI_CONFIG.baseUrl },
+  });
+}
 
 /**
  * 美化节点
@@ -161,7 +166,7 @@ async function beautifySlide(
     // 提示词
     parts.push({ text: prompt });
 
-    const response = await genai.models.generateContent({
+    const response = await getGenai().models.generateContent({
       model: GEMINI_CONFIG.imageModel,
       contents: [
         {

@@ -236,7 +236,6 @@ export class LoginSessionManager {
         return null;
       },
       null,
-      false,
     );
 
     if (!loginData?.qrcode) {
@@ -411,7 +410,6 @@ export class LoginSessionManager {
           };
         },
         null,
-        false,
       );
 
       return result;
@@ -521,7 +519,6 @@ export class LoginSessionManager {
           };
         },
         userId,
-        false,
       );
 
       if (result) {

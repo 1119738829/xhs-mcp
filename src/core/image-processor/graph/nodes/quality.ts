@@ -16,11 +16,16 @@ import type { GraphStateType, QualityReport } from '../state.js';
 
 const log = createLogger('image-processor:quality');
 
-// 初始化 Gemini 客户端
-const genai = new GoogleGenAI({
-  apiKey: GEMINI_CONFIG.apiKey,
-  httpOptions: { baseUrl: GEMINI_CONFIG.baseUrl },
-});
+// Gemini 客户端懒加载：仅在真正调用 AI 时初始化，未配置 GEMINI_API_KEY 时 MCP 仍可启动
+function getGenai() {
+  if (!GEMINI_CONFIG.apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured');
+  }
+  return new GoogleGenAI({
+    apiKey: GEMINI_CONFIG.apiKey,
+    httpOptions: { baseUrl: GEMINI_CONFIG.baseUrl },
+  });
+}
 
 /**
  * 质量检查节点
@@ -60,7 +65,7 @@ export async function qualityNode(state: GraphStateType): Promise<Partial<GraphS
   parts.push({ text: prompt });
 
   // 调用 AI
-  const response = await genai.models.generateContent({
+  const response = await getGenai().models.generateContent({
     model: GEMINI_CONFIG.analysisModel,
     contents: [{ role: 'user', parts }],
   });
